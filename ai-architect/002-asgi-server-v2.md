@@ -62,3 +62,5 @@ Host (Servidor con 4 Cores)
 - Gunicorn Design Philosophy (Worker Model): https://docs.gunicorn.org/en/stable/design.html
 - FastAPI Documentation on Deployment Concepts & Resource Utilization: https://fastapi.tiangolo.com/deployment/concepts/
 - Linux Kernel Documentation on SO_REUSEPORT: https://man7.org/linux/man-pages/man7/socket.7.html
+
+![](/assets/wrapper-app-layers.png)
