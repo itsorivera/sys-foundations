@@ -42,3 +42,5 @@ Un bucle de eventos se degrada drásticamente si una corrutina bloquea la CPU du
 * **Riesgo de bloqueo global por bibliotecas heredadas:** Si un desarrollador usa una llamada sincrónica bloqueante dentro de una corrutina, congela a todos los usuarios del worker.
   * *Mitigación:* Linters estrictos (ej. `flake8-async`) y monitorización de *Event Loop Lag* en observabilidad (APM).
 * **Complejidad de depuración:** Los stack traces asíncronos pierden la secuencialidad convencional y las excepciones no capturadas en tareas en segundo plano pueden pasar desapercibidas sin un manejo riguroso de grupos de tareas (`asyncio.TaskGroup`).
+
+![](/assets/sync-secuential-vs-async-concurrence.svg)
