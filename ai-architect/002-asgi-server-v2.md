@@ -34,7 +34,7 @@ Host (Servidor con 4 Cores)
 
 #### 1. Entorno Máquina Virtual / Bare-Metal (Servidor Clásico)
 - **Fórmula canónica:** Se utiliza Gunicorn gestionando Uvicorn Workers:
-  $$N_{workers} = (2 \times \text{cores}) + 1$$
+  $N_{workers} = (2 \times \text{cores}) + 1$
   *(O exactamente $1 \times \text{core}$ en cargas RAG con intensiva serialización JSON para evitar contención de contexto en la CPU).*
 - **Compartición de Sockets:** El proceso maestro abre el socket TCP (`SO_REUSEPORT` / file descriptor compartido) y el kernel de Linux distribuye las conexiones entrantes entre los procesos workers.
 
