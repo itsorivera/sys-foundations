@@ -3,12 +3,12 @@ LESSON: Métricas avanzadas de modularidad y *connascence*, enfocadas en tu rol 
 ## Métricas de Robert C. Martin (El equilibrio estructural)
 Más allá del acoplamiento básico, estas métricas te permiten evaluar la salud estructural de un módulo o componente:
 
-### 1. Abstracción (*Abstractness* - $$A$$)
+### 1. Abstracción (*Abstractness* - $A$)
 Mide la proporción de elementos abstractos (clases abstractas, interfaces) frente a elementos concretos (implementaciones) en un módulo.
 
-$$
+$
 A = \frac{\sum m_a}{\sum m_c + \sum m_a}
-$$
+$
 
 - **Valor cercano a 0:** Código puramente concreto (ej. todo en un solo método `main()`).
 - **Valor cercano a 1:** Código excesivamente abstracto, difícil de entender y navegar.
@@ -34,15 +34,15 @@ class PayPalProcessor(PaymentProcessor):
 # Abstractness (A) = 1 / (2 + 1) = 0.33 (Un buen equilibrio)
 ```
 
-### 2. Inestabilidad (*Instability* - $$I$$)
-Mide la volatilidad de un módulo calculando la proporción de acoplamiento saliente (eferente, $$C_e$$) sobre el acoplamiento total ($$C_e + C_a$$).
+### 2. Inestabilidad (*Instability* - $I$)
+Mide la volatilidad de un módulo calculando la proporción de acoplamiento saliente (eferente, $C_e$) sobre el acoplamiento total ($C_e + C_a$).
 
-$$
+$
 I = \frac{C_e}{C_e + C_a}
-$$
+$
 
-- **$$I = 0$$ (Máxima estabilidad):** Nadie depende de mí? No, al revés: *yo no dependo de nadie* ($$C_e = 0$$), pero otros dependen de mí. Es difícil que me rompan.
-- **$$I = 1$$ (Máxima inestabilidad):** Dependo de muchos módulos externos y nadie depende de mí. Cualquier cambio en mis dependencias puede romperme fácilmente.
+- **$I = 0$ (Máxima estabilidad):** Nadie depende de mí? No, al revés: *yo no dependo de nadie* ($C_e = 0$), pero otros dependen de mí. Es difícil que me rompan.
+- **$I = 1$ (Máxima inestabilidad):** Dependo de muchos módulos externos y nadie depende de mí. Cualquier cambio en mis dependencias puede romperme fácilmente.
 
 ```python
 # Módulo con ALTA Inestabilidad (I cercano a 1)
@@ -58,16 +58,16 @@ class OrderCheckout:
         pass
 ```
 
-### 3. Distancia a la Secuencia Principal (*Distance from the Main Sequence* - $$D$$)
+### 3. Distancia a la Secuencia Principal (*Distance from the Main Sequence* - $D$)
 Combina las dos métricas anteriores para saber si un módulo está bien balanceado:
 
-$$
+$
 D = |A + I - 1|
-$$
+$
 
 - **Cerca de 0:** El módulo está en la "Secuencia Principal" (equilibrio saludable).
-- **Zona de Dolor (*Zone of Pain*):** $$A$$ cercano a 0 e $$I$$ cercano a 0. Código muy concreto del que dependen muchos otros módulos. Es rígido, frágil y muy difícil de mantener.
-- **Zona de Inutilidad (*Zone of Uselessness*):** $$A$$ cercano a 1 e $$I$$ cercano a 1. Código excesivamente abstracto que nadie usa.
+- **Zona de Dolor (*Zone of Pain*):** $A$ cercano a 0 e $I$ cercano a 0. Código muy concreto del que dependen muchos otros módulos. Es rígido, frágil y muy difícil de mantener.
+- **Zona de Inutilidad (*Zone of Uselessness*):** $A$ cercano a 1 e $I$ cercano a 1. Código excesivamente abstracto que nadie usa.
 
 ---
 
