@@ -5,13 +5,13 @@ Principios de diseño sobre el throughput.
 ## Síntesis Ejecutiva para el Arquitecto Senior
 
 ### 1. La anatomía del tráfico manda sobre el volumen agregado (*Throughput Fallacy*)
-Mover $$100\ \text{MB/s}$$ es una métrica vacía si no se descompone en **paquetes por segundo (PPS)** y **tamaño de carga útil (payload)**:
-- **Alta frecuencia / Carga diminuta ($$100\text{k req/s}, 1\ \text{kB}$$):** El recurso crítico es el plano de control del sistema operativo (interrupciones de red, *context switches*, agotamiento de sockets TCP, contención de candados en memoria). Demanda I/O no bloqueante (`epoll`), buffers en memoria y estructuras LSM.
-- **Baja frecuencia / Carga masiva ($$3\text{ req/min}, 2\ \text{GB}$$):** El recurso crítico es el espacio de direcciones de memoria y la persistencia de canal. Cargar el payload en memoria desata el *OOM Killer*. Demanda *streaming* por bloques (*chunked multipart upload*), desacoplamiento de metadatos en base de datos y desvío de datos binarios directamente hacia almacenamiento de objetos (S3/GCS).
+Mover $100\ \text{MB/s}$ es una métrica vacía si no se descompone en **paquetes por segundo (PPS)** y **tamaño de carga útil (payload)**:
+- **Alta frecuencia / Carga diminuta ($100\text{k req/s}, 1\ \text{kB}$):** El recurso crítico es el plano de control del sistema operativo (interrupciones de red, *context switches*, agotamiento de sockets TCP, contención de candados en memoria). Demanda I/O no bloqueante (`epoll`), buffers en memoria y estructuras LSM.
+- **Baja frecuencia / Carga masiva ($3\text{ req/min}, 2\ \text{GB}$):** El recurso crítico es el espacio de direcciones de memoria y la persistencia de canal. Cargar el payload en memoria desata el *OOM Killer*. Demanda *streaming* por bloques (*chunked multipart upload*), desacoplamiento de metadatos en base de datos y desvío de datos binarios directamente hacia almacenamiento de objetos (S3/GCS).
 
-### 2. La regla del orden de magnitud ($$10\times$$ Rule)
+### 2. La regla del orden de magnitud ($10\times$ Rule)
 - Los sistemas informáticos sufren **fallas cualitativas**, no degradaciones lineales. El cuello de botella físico salta de componente cada vez que la carga se multiplica por 10 (de CPU local a contención de conexiones, luego a saturación de disco y finalmente al límite de consistencia distribuida).
-- **Diseñar para más de un orden de magnitud por adelantado es un antipatrón de costo y agilidad.** Construir para $$100\times$$ prematuramente introduce la penalidad de los sistemas distribuidos (redes no confiables, sincronización de relojes, consistencia eventual) sobre un modelo de negocio que probablemente mutará antes de alcanzar esa escala [27].
+- **Diseñar para más de un orden de magnitud por adelantado es un antipatrón de costo y agilidad.** Construir para $100\times$ prematuramente introduce la penalidad de los sistemas distribuidos (redes no confiables, sincronización de relojes, consistencia eventual) sobre un modelo de negocio que probablemente mutará antes de alcanzar esa escala [27].
 - El objetivo del diseño no es la inmutabilidad, sino la **modularidad evolutiva**: crear contratos e interfaces con bajo acoplamiento para sustituir piezas saturadas sin reescribir el dominio.
 
 ---
@@ -20,18 +20,18 @@ Mover $$100\ \text{MB/s}$$ es una métrica vacía si no se descompone en **paque
 
 El segundo párrafo toca una regla de oro de la ingeniería de software: **los sistemas no escalan de forma lineal indefinidamente; fallan de forma cualitativa cada vez que la carga se multiplica por 10 (un orden de magnitud)** [27].
 
-Un diseño que funciona de maravilla a una escala dada suele romperse por completo cuando la demanda crece $$10\times$$, porque el factor limitante del sistema cambia de lugar.
+Un diseño que funciona de maravilla a una escala dada suele romperse por completo cuando la demanda crece $10\times$, porque el factor limitante del sistema cambia de lugar.
 
-### La Evolución por Órdenes de Magnitud ($$10\times$$)
+### La Evolución por Órdenes de Magnitud ($10\times$)
 
-Veamos cómo una tienda de comercio electrónico se ve forzada a **replantear su arquitectura** en cada salto de $$10\times$$:
+Veamos cómo una tienda de comercio electrónico se ve forzada a **replantear su arquitectura** en cada salto de $10\times$:
 
 | Escala de Carga | Cuello de Botella Principal | Cómo luce la Arquitectura | Por qué no sirve la anterior |
 | :--- | :--- | :--- | :--- |
-| **$$10^1$$ (10 req/s)**<br/>*Etapa Inicial* | Velocidad de desarrollo y puesta en producción. | Monolito clásico (Django/Rails/Laravel) con una sola base de datos PostgreSQL en una misma máquina virtual. | La simplicidad es óptima. Todo corre en un solo servidor de $$20$$ USD. |
-| **$$10^2$$ (100 req/s)**<br/>*Primer Crecimiento* | CPU y RAM de la base de datos compitiendo con la app. | Separar servidor de aplicaciones de la base de datos. Poner réplicas de lectura (*Read Replicas*) y un caché en memoria (**Redis**) para consultas frecuentes. | El monolito en una sola máquina agotó sus núcleos de CPU procesando plantillas web y consultas SQL a la vez. |
-| **$$10^3$$ (1,000 req/s)**<br/>*Escala Media* | Conexiones concurrentes a PostgreSQL y escrituras bloqueantes. | Capa de microservicios o monolito modular, poolers de conexión (**PgBouncer**), colas asíncronas (**RabbitMQ/SQS**) para diferir tareas pesadas (correos, cobros). | La base de datos colapsa por contención de bloqueos (*row locks*) en tablas transaccionales y agotamiento de procesos. |
-| **$$10^4$$ (10,000 req/s)**<br/>*Gran Escala* | Capacidad física de escritura de un solo nodo primario de base de datos. | Fragmentación de datos (**Sharding**), bases de datos NoSQL/distribuidas (CockroachDB, DynamoDB), arquitecturas orientadas a eventos (**Kafka**), balanceadores con terminación TLS y CDNs globales. | No existe una máquina lo bastante grande en el mundo para procesar tantas transacciones ACID por segundo en un único disco primario. |
+| **$10^1$ (10 req/s)**<br/>*Etapa Inicial* | Velocidad de desarrollo y puesta en producción. | Monolito clásico (Django/Rails/Laravel) con una sola base de datos PostgreSQL en una misma máquina virtual. | La simplicidad es óptima. Todo corre en un solo servidor de $20$ USD. |
+| **$10^2$ (100 req/s)**<br/>*Primer Crecimiento* | CPU y RAM de la base de datos compitiendo con la app. | Separar servidor de aplicaciones de la base de datos. Poner réplicas de lectura (*Read Replicas*) y un caché en memoria (**Redis**) para consultas frecuentes. | El monolito en una sola máquina agotó sus núcleos de CPU procesando plantillas web y consultas SQL a la vez. |
+| **$10^3$ (1,000 req/s)**<br/>*Escala Media* | Conexiones concurrentes a PostgreSQL y escrituras bloqueantes. | Capa de microservicios o monolito modular, poolers de conexión (**PgBouncer**), colas asíncronas (**RabbitMQ/SQS**) para diferir tareas pesadas (correos, cobros). | La base de datos colapsa por contención de bloqueos (*row locks*) en tablas transaccionales y agotamiento de procesos. |
+| **$10^4$ (10,000 req/s)**<br/>*Gran Escala* | Capacidad física de escritura de un solo nodo primario de base de datos. | Fragmentación de datos (**Sharding**), bases de datos NoSQL/distribuidas (CockroachDB, DynamoDB), arquitecturas orientadas a eventos (**Kafka**), balanceadores con terminación TLS y CDNs globales. | No existe una máquina lo bastante grande en el mundo para procesar tantas transacciones ACID por segundo en un único disco primario. |
 
 ---
 
@@ -105,7 +105,7 @@ flowchart TD
 
 | Pregunta de Arquitectura | Señal de Alerta Junior | Decisión Senior |
 | :--- | :--- | :--- |
-| **¿Cómo escalamos este servicio de ingestión?** | "Usemos Kafka y microservicios porque mueven muchos gigabytes al día". | Descomponer el perfil de I/O: ¿cuál es el tamaño medio de mensaje ($$p_{50}$$, $$p_{99}$$)? ¿Cuál es la tasa de llegadas por segundo? |
+| **¿Cómo escalamos este servicio de ingestión?** | "Usemos Kafka y microservicios porque mueven muchos gigabytes al día". | Descomponer el perfil de I/O: ¿cuál es el tamaño medio de mensaje ($p_{50}$, $p_{99}$)? ¿Cuál es la tasa de llegadas por segundo? |
 | **¿Dónde guardamos archivos grandes subidos por usuarios?** | Convertir el binario a Base64 y guardarlo en una columna `BYTEA/BLOB` o pasarlo por la cola de mensajería. | Evitar que el payload pase por el backend: generar una URL prefirmada hacia almacenamiento de objetos y procesar metadatos de forma asíncrona mediante webhooks/eventos. |
 | **¿Debemos particionar (*shardear*) la base de datos hoy?** | "Sí, porque planeamos tener 10 millones de usuarios en 3 años". | "No. Optimicemos índices, apliquemos poolers de conexión y leamos réplicas. El particionado añade complejidad que pagaremos hoy sin necesitarla hoy". |
 

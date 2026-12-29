@@ -115,8 +115,8 @@ ERA TRADICIONAL (On-Prem / VMs fijas)       ERA DE CONSUMO NATIVO (Pay-per-use)
 
 ### Ejemplo Breve en la Vida Real
 Imagina un servicio que procesa facturas electrónicas de un restaurante:
-- **Modelo de Capacidad (VMs / Servidores clásicos):** Alquilas un camión de carga todo el mes por $$1,000$$ USD. El camión está estacionado frente a tu puerta las 24 horas del día. Si en todo el mes solo transportas un sobre pequeño, pagas los mismos $$1,000$$ USD porque el camión estaba reservado exclusivamente para ti.
-- **Modelo Medido (Serverless / FaaS):** Contratas un servicio de mensajería por viaje (como Uber). Solo pagas los $$3$$ dólares por los 12 minutos exactos que tardó la moto en llevar el sobre. Si no envías paquetes durante todo el fin de semana, la factura es literalmente **$$0.00$$**.
+- **Modelo de Capacidad (VMs / Servidores clásicos):** Alquilas un camión de carga todo el mes por $1,000$ USD. El camión está estacionado frente a tu puerta las 24 horas del día. Si en todo el mes solo transportas un sobre pequeño, pagas los mismos $1,000$ USD porque el camión estaba reservado exclusivamente para ti.
+- **Modelo Medido (Serverless / FaaS):** Contratas un servicio de mensajería por viaje (como Uber). Solo pagas los $3$ dólares por los 12 minutos exactos que tardó la moto en llevar el sobre. Si no envías paquetes durante todo el fin de semana, la factura es literalmente **$0.00$**.
 
 ---
 
@@ -128,9 +128,9 @@ La distinción técnica radica en tres factores: **el suelo de costo (*Scale to 
 
 | Dimensión de Arquitectura | Kubernetes Elástico (EKS / GKE con HPA + Cluster Autoscaler) | Serverless / FaaS (AWS Lambda, Cloud Run, Google Cloud Functions) |
 | :--- | :--- | :--- |
-| **¿Por qué pagas exactamente?** | Por la **capacidad del hardware subyacente** (RAM y vCPU aprovisionada por hora en los *Worker Nodes*), **estén o no ocupados al 100%**. | Por los **milisegundos exactos** de CPU/Memoria que tu código tardó en procesar el evento (ej. cobro por incrementos de $$1\ \text{ms}$$). |
-| **Escala a Cero (*Scale-to-Zero*)** | **Casi nunca es costo cero real.** Aunque tus Pods bajen a 0 réplicas, sigues pagando por los nodos mínimos de la máquina virtual que sostienen el clúster (o el costo base del plano de control de EKS/GKE). | **Costo cero absoluto ($$0.00$$).** Si nadie hace peticiones durante 10 horas, no hay servidores encendidos ni infraestructura asignada a tu nombre. |
-| **Tiempo de reacción al escalar** | **Segundos a Minutos:** Si el clúster se queda sin espacio y necesita un nuevo Worker Node, debe arrancar una VM física/virtual nueva, registrarla en el plano de control y descargar la imagen Docker ($$\approx 1\text{--}3\text{ minutos}$$). | **Milisegundos:** El proveedor inyecta tu código en micro-máquinas virtuales ya precalentadas (*Firecracker / gVisor*) en cuestión de $$\approx 50\text{--}200\ \text{ms}$$. |
+| **¿Por qué pagas exactamente?** | Por la **capacidad del hardware subyacente** (RAM y vCPU aprovisionada por hora en los *Worker Nodes*), **estén o no ocupados al 100%**. | Por los **milisegundos exactos** de CPU/Memoria que tu código tardó en procesar el evento (ej. cobro por incrementos de $1\ \text{ms}$). |
+| **Escala a Cero (*Scale-to-Zero*)** | **Casi nunca es costo cero real.** Aunque tus Pods bajen a 0 réplicas, sigues pagando por los nodos mínimos de la máquina virtual que sostienen el clúster (o el costo base del plano de control de EKS/GKE). | **Costo cero absoluto ($0.00$).** Si nadie hace peticiones durante 10 horas, no hay servidores encendidos ni infraestructura asignada a tu nombre. |
+| **Tiempo de reacción al escalar** | **Segundos a Minutos:** Si el clúster se queda sin espacio y necesita un nuevo Worker Node, debe arrancar una VM física/virtual nueva, registrarla en el plano de control y descargar la imagen Docker ($\approx 1\text{--}3\text{ minutos}$). | **Milisegundos:** El proveedor inyecta tu código en micro-máquinas virtuales ya precalentadas (*Firecracker / gVisor*) en cuestión de $\approx 50\text{--}200\ \text{ms}$. |
 | **Mantenimiento Operativo (*Toil*)** | **Alto:** Debes parchear versiones de Kubernetes, actualizar AMI de los nodos, configurar Ingress controllers y afinar el *Horizontal Pod Autoscaler* (HPA). | **Cero:** El proveedor administra el sistema operativo, parches de seguridad del kernel, balanceadores de carga y aislamiento físico. |
 | **Límite de ejecución** | **Sin límite:** Un Pod puede correr un proceso continuo durante 1 año si así lo deseas. | **Acotado:** La función tiene un tiempo límite estricto de vida por invocación (ej. máximo 15 minutos en AWS Lambda). |
 
@@ -143,14 +143,14 @@ Comparemos qué pasa a las 3:00 AM cuando tu aplicación tiene **0 visitas**:
 ### 1. El escenario Kubernetes Elástico
 1. El *Horizontal Pod Autoscaler* (HPA) detecta cero tráfico y reduce tu despliegue a su réplica mínima (por ejemplo, 1 Pod por redundancia o incluso 0 Pods si usas KEDA).
 2. Sin embargo, para que ese Pod pueda revivir, necesitas al menos un nodo trabajador (una instancia de máquina virtual, ej. `m5.large`) corriendo, consumiendo energía y facturando por segundo en la nube.
-3. Además, pagas la tarifa de gestión del clúster ($$\approx \$73$$ USD/mes por clúster en AWS EKS).
+3. Además, pagas la tarifa de gestión del clúster ($\approx \$73$ USD/mes por clúster en AWS EKS).
 4. **Resultado a fin de mes si el tráfico fue nulo:** Pagas la VM base encendida 24/7 + el clúster.
 
 ### 2. El escenario Serverless (FaaS)
 1. Llega una petición HTTP.
 2. La plataforma del proveedor (*Fleet Manager*) arranca un micro-contenedor aislado en un nodo compartido de su granja de servidores, ejecuta tu función durante **140 milisegundos**, devuelve la respuesta HTTP y destruye o congela el contenedor.
-3. Tu factura registra: $$1\ \text{invocación} \times 140\ \text{ms} \times 128\ \text{MB de RAM} = \$0.00000029$$ USD.
-4. **Resultado a fin de mes si el tráfico fue nulo:** Pagas exactamente **$$0.00$$ USD**.
+3. Tu factura registra: $1\ \text{invocación} \times 140\ \text{ms} \times 128\ \text{MB de RAM} = \$0.00000029$ USD.
+4. **Resultado a fin de mes si el tráfico fue nulo:** Pagas exactamente **$0.00$ USD**.
 
 ---
 
